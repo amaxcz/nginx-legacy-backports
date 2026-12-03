@@ -1,0 +1,45 @@
+# Package metadata, build profile, and APT settings for nginx-legacy-static.
+[package]
+name = "nginx-legacy-static"
+maintainer = "amaxcz <amaxcz@users.noreply.github.com>"
+version_suffix = "amaxcz"
+# Append UTC build timestamp (.YYYYMMDD.HHMM) so rebuilds sort strictly newer in dpkg
+# even when upstream nginx version is unchanged (e.g., OpenSSL/musl/PCRE2 security updates).
+append_timestamp = true
+section = "httpd"
+priority = "optional"
+architecture = "amd64"
+# LZMA preset (0..9) for data.tar.xz.
+xz_preset = 6
+
+[build]
+# Strict x86-64-v1 baseline for Debian 7 / Ubuntu 12.04 era CPUs (no AVX/AVX2/SSE4.2)
+# with stack-smashing, stack-clash, and zero-initialized stack variable hardening.
+cpu_flags = "-O2 -march=x86-64 -mtune=generic -fstack-protector-strong -fstack-clash-protection -ftrivial-auto-var-init=zero"
+# Override uname probing during nginx ./configure so it targets Linux 3.2.0 (Wheezy/Precise).
+override_system = "Linux"
+override_release = "3.2.0"
+override_machine = "x86_64"
+# Shared module filenames (.so) whose functionality is compiled statically into nginx.
+# Our load_module patch ignores only these names with a warning; unknown .so files still error.
+builtin_load_module_names = [
+    "ngx_mail_module.so",
+    "ngx_stream_module.so",
+    "ngx_http_headers_more_filter_module.so",
+    "ngx_http_fancyindex_module.so",
+]
+
+# Classic APT repository settings published to GitHub Pages (gh-pages branch).
+[apt]
+suite = "legacy"
+component = "main"
+architectures = ["amd64"]
+origin = "nginx-legacy-backports"
+label = "Nginx Legacy Backports"
+description = "Current stable Nginx statically linked with musl, OpenSSL, PCRE2, and zlib for legacy Debian/Ubuntu."
+base_url = "http://nginx-legacy-backports.dont-stop-me-now.com"
+homepage = "https://github.com/amaxcz/nginx-legacy-backports"
+portal_url = "https://dont-stop-me-now.com/"
+author = "Aleksey Maximov"
+author_url = "https://github.com/amaxcz"
+keep_versions = 2
