@@ -1,0 +1,298 @@
+name: Build & Publish Static Nginx
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish built .deb to gh-pages APT repository (requires GPG_PRIVATE_KEY secret)"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: nginx-apt-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:26.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache musl and sysroot
+        uses: actions/cache@v4
+        with:
+          path: |
+            work/musl
+            work/sysroot
+          key: ${{ runner.os }}-sysroot-${{ hashFiles('sources.lock', 'config.toml') }}
+
+      - name: Enable deb-src and install build toolchain
+        run: |
+          if [ -f /etc/apt/sources.list.d/ubuntu.sources ]; then
+            sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources
+          fi
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            dpkg-dev \
+            binutils \
+            ca-certificates \
+            curl \
+            dash \
+            devscripts \
+            gpg \
+            gpgv \
+            openssl \
+            patch \
+            perl \
+            python3
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build static musl + libraries + nginx
+        run: python3 scripts/build_static.py --skip-apt-update
+
+      - name: Package .deb
+        run: python3 scripts/package_deb.py
+
+      - name: Verify .deb structure and maintainer scripts
+        run: |
+          deb=$(ls work/dist/nginx-legacy-static_*.deb)
+          dpkg-deb -I "$deb"
+          dpkg-deb -c "$deb" | head -n 40
+          tmpdir=$(mktemp -d)
+          dpkg-deb -e "$deb" "$tmpdir"
+          for script in "$tmpdir/preinst" "$tmpdir/postinst" "$tmpdir/prerm" "$tmpdir/postrm"; do
+            if [ -f "$script" ]; then
+              dash -n "$script"
+              checkbashisms "$script"
+            fi
+          done
+          rm -rf "$tmpdir"
+
+      - name: Install .deb and run functional HTTP/HTTPS/module tests
+        run: |
+          deb=$(ls work/dist/nginx-legacy-static_*.deb)
+          dpkg -i "$deb"
+          /usr/sbin/nginx -V
+          /usr/sbin/nginx -t
+
+          mkdir -p /var/www/html/fancy /etc/nginx/ssl
+          echo "fancy-file-body" > /var/www/html/fancy/hello.txt
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj "/CN=localhost" \
+            -keyout /etc/nginx/ssl/test.key \
+            -out /etc/nginx/ssl/test.crt
+
+          cat <<'EOF' > /etc/nginx/conf.d/test-modules.conf
+          server {
+              listen 127.0.0.1:18080;
+              listen 127.0.0.1:18443 ssl;
+              http2 on;
+              ssl_certificate /etc/nginx/ssl/test.crt;
+              ssl_certificate_key /etc/nginx/ssl/test.key;
+
+              location / {
+                  root /var/www/html;
+                  index index.nginx-debian.html index.html;
+                  more_set_headers 'X-Legacy-Test: ok';
+                  more_clear_headers 'Server';
+              }
+
+              location /fancy/ {
+                  root /var/www/html;
+                  fancyindex on;
+                  fancyindex_exact_size off;
+              }
+
+              location /upload {
+                  client_max_body_size 4m;
+                  proxy_pass http://127.0.0.1:18081;
+              }
+          }
+          EOF
+          /usr/sbin/nginx -t
+          /usr/sbin/nginx
+
+          # Verify headers-more set + clear Server
+          hdrs=$(curl -fsSI http://127.0.0.1:18080/)
+          echo "$hdrs"
+          echo "$hdrs" | grep -qi '^X-Legacy-Test: ok'
+          if echo "$hdrs" | grep -qi '^Server:'; then
+            echo "ERROR: Server header was not cleared by more_clear_headers!"
+            exit 1
+          fi
+
+          # Verify fancyindex renders directory listing (not index.html)
+          fancy_html=$(curl -fsS http://127.0.0.1:18080/fancy/)
+          echo "$fancy_html" | grep -q 'hello.txt'
+          echo "$fancy_html" | grep -qi 'Index of'
+
+          # Verify HTTPS + explicit HTTP/2 + reload
+          curl --http2 -kfsSI https://127.0.0.1:18443/ | grep -q '^HTTP/2 200'
+          curl --http2 -kfsSI https://127.0.0.1:18443/ | grep -qi '^X-Legacy-Test: ok'
+          /usr/sbin/nginx -s reload
+          sleep 1
+          curl --http2 -kfsSI https://127.0.0.1:18443/ | grep -q '^HTTP/2 200'
+
+          # Verify 1 MB POST upload through proxy_pass against local backend SHA-256
+          dd if=/dev/urandom of=/tmp/upload.bin bs=1024 count=1024 status=none
+          expected_sha=$(sha256sum /tmp/upload.bin | awk '{print $1}')
+          python3 - <<'PY' &
+          import hashlib, http.server
+          class H(http.server.BaseHTTPRequestHandler):
+              def do_POST(self):
+                  n = int(self.headers.get("Content-Length", 0))
+                  data = self.rfile.read(n)
+                  digest = hashlib.sha256(data).hexdigest().encode()
+                  self.send_response(200)
+                  self.send_header("Content-Length", str(len(digest)))
+                  self.end_headers()
+                  self.wfile.write(digest)
+              def log_message(self, *args):
+                  pass
+          s = http.server.HTTPServer(("127.0.0.1", 18081), H)
+          s.handle_request()
+          PY
+          backend_pid=$!
+          sleep 0.5
+          got_sha=$(curl -kfsS --data-binary @/tmp/upload.bin https://127.0.0.1:18443/upload)
+          wait "$backend_pid"
+          echo "Upload SHA-256: expected=$expected_sha got=$got_sha"
+          [ "$expected_sha" = "$got_sha" ]
+          rm -f /tmp/upload.bin
+
+          /usr/sbin/nginx -s quit
+
+          # Verify load_module behavior (built-in vs unsupported)
+          echo 'load_module modules/ngx_mail_module.so;' > /etc/nginx/modules-enabled/50-mod-mail.conf
+          echo 'load_module modules/ngx_http_headers_more_filter_module.so;' > /etc/nginx/modules-enabled/50-mod-headers-more.conf
+          echo 'load_module modules/ngx_http_fancyindex_module.so;' > /etc/nginx/modules-enabled/50-mod-fancyindex.conf
+          /usr/sbin/nginx -t
+
+          echo 'load_module modules/ngx_http_perl_module.so;' > /etc/nginx/modules-enabled/50-mod-http-perl.conf
+          if /usr/sbin/nginx -t 2>/tmp/err.txt; then
+            echo "ERROR: unsupported load_module unexpectedly succeeded!"
+            exit 1
+          else
+            cat /tmp/err.txt
+            grep -q 'ngx_http_perl_module.so' /tmp/err.txt
+          fi
+          rm -f /etc/nginx/modules-enabled/50-mod-http-perl.conf
+
+          # Verify purge preserves admin-created files in /etc/nginx and logs in /var/log/nginx
+          echo "# admin custom file" > /etc/nginx/conf.d/admin-custom.conf
+          echo "keep-log" > /var/log/nginx/access.log
+          dpkg --purge nginx-legacy-static
+          test -f /etc/nginx/conf.d/admin-custom.conf
+          test -f /var/log/nginx/access.log
+          rm -rf /etc/nginx /var/log/nginx
+
+      - name: Test migration over stock Ubuntu nginx
+        run: |
+          deb=$(ls work/dist/nginx-legacy-static_*.deb)
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nginx
+          echo "# admin-preserved-vhost" >> /etc/nginx/sites-available/default
+          DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::="--force-confold" "./$deb"
+          grep -q "# admin-preserved-vhost" /etc/nginx/sites-available/default
+          /usr/sbin/nginx -t
+
+      - name: Upload .deb package and nginx -V
+        uses: actions/upload-artifact@v4
+        with:
+          name: nginx-legacy-static-amd64
+          path: |
+            work/dist/*.deb
+            work/dist/nginx-V.txt
+          retention-days: 7
+
+  publish:
+    needs: [build]
+    if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built .deb package
+        uses: actions/download-artifact@v4
+        with:
+          name: nginx-legacy-static-amd64
+          path: new_debs
+
+      - name: Fetch existing gh-pages pool and publish signed APT repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          mkdir -p old_pages/pool
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch origin gh-pages --depth=1
+            git archive FETCH_HEAD | tar -x -C old_pages
+          fi
+
+          : "${GPG_PRIVATE_KEY:?GPG_PRIVATE_KEY secret is required to publish official repository}"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          key_id=$(gpg --list-secret-keys --with-colons | awk -F: '/^sec:/ {print $5; exit}')
+
+          python3 apt_repo.py \
+            --config config.toml \
+            --input-dir new_debs \
+            --input-dir old_pages/pool \
+            --output-dir gh_pages_out \
+            --gpg-key-id "$key_id" \
+            --gpg-passphrase-env GPG_PASSPHRASE
+
+          apt_base_url=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["base_url"].rstrip("/"))')
+          apt_suite=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["suite"])')
+          apt_host=$(printf '%s\n' "$apt_base_url" | sed -E 's#^https?://([^/:]+).*#\1#')
+          case "$apt_host" in
+            ""|*.github.io) ;;
+            *) printf '%s\n' "$apt_host" > gh_pages_out/CNAME ;;
+          esac
+
+          cd gh_pages_out
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update APT repository ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages
+
+      - name: Smoke-check published endpoints
+        if: success()
+        run: |
+          apt_base_url=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["base_url"].rstrip("/"))')
+          apt_suite=$(python3 -c 'import tomllib; print(tomllib.load(open("config.toml","rb"))["apt"]["suite"])')
+          https_base="https://${apt_base_url#http://}"
+          https_base="${https_base#https://}"
+          https_base="https://$https_base"
+          for path in "/dists/${apt_suite}/InRelease" "/releases.json" "/"; do
+            ok=0
+            for attempt in 1 2 3; do
+              if curl -fsSI --max-time 15 "${https_base}${path}" >/dev/null 2>&1; then
+                echo "OK: ${https_base}${path}"
+                ok=1
+                break
+              fi
+              sleep 10
+            done
+            if [ "$ok" -ne 1 ]; then
+              echo "::warning::${https_base}${path} did not respond after 3 attempts."
+            fi
+          done
