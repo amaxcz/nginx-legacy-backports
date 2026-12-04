@@ -1,0 +1,47 @@
+Package: nginx-legacy-static
+Version: 1.30.8-1~amaxcz.20261204.2343
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.8-1~amaxcz.20261204.2343_amd64.deb
+Size: 2614724
+MD5sum: 43e705db96bddd4db1b59bf5f28fda0c
+SHA1: 4eeee8142a6d1dc97d6d3c493a3836d344900a38
+SHA256: 84153099ccc5c55b0daad62a9094081d1e9c63eaa24502f4e157c012e4e7f250
+
+Package: nginx-legacy-static
+Version: 1.30.8-1~amaxcz.20261203.0446
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.8-1~amaxcz.20261203.0446_amd64.deb
+Size: 2614656
+MD5sum: 901e90b617963208da5ea0b8c1fc5bd2
+SHA1: 37c76f160de24593938438104b065ae2c6aa681a
+SHA256: 2ea6735e02a3087d436b392a6bde3ac102887f9d72d645ead69cd681d1fc1c89

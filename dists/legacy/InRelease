@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: nginx-legacy-backports
+Label: Nginx Legacy Backports
+Suite: legacy
+Codename: legacy
+Date: Fri, 04 Dec 2026 23:44:18 GMT
+Architectures: amd64
+Components: main
+Description: Current stable Nginx statically linked with musl, OpenSSL, PCRE2, and zlib for legacy Debian/Ubuntu.
+MD5Sum:
+ becff3c444d3da6f87f049acd8a7f534             2119 main/binary-amd64/Packages
+ cd7b02d1a434b903e98e300060c8fe1d              768 main/binary-amd64/Packages.gz
+ e5eb370ccf7b099d3b60310e932af8fc              820 main/binary-amd64/Packages.xz
+ ecb67aa48baafe1951198761f13f6482              113 main/binary-amd64/Release
+SHA1:
+ 92ba253126ce1e345ea41c6ad2f5ba27c149b866             2119 main/binary-amd64/Packages
+ 583b7a7395b7c4eca0698f852412b8bafe3df58f              768 main/binary-amd64/Packages.gz
+ 728939147e7f4c9d3200c52eda8b5e021d3f4dea              820 main/binary-amd64/Packages.xz
+ 12ee14a0414d057661d3d5e10980ad63e6f96fb6              113 main/binary-amd64/Release
+SHA256:
+ def4fb49d27659eece1c073dea173c9b35b91102ab2c66ec81e499ae90d32b24             2119 main/binary-amd64/Packages
+ 60f540b752094f80cdf26077eb569e3caf1e1dde22d9d81395dd0786fd221741              768 main/binary-amd64/Packages.gz
+ 507b847643bb0cd3c262b16667e5edffd3738e782a9fb78a0b24c515adfbb53c              820 main/binary-amd64/Packages.xz
+ a0b63448b7b4dc0f92003e9ae1045c38977397bcfc02e5c44c452e737c4b35fa              113 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEjdqmn95sK4p20e68bJcDyYfovkcFAmsTUFIACgkQbJcDyYfo
+vkfkpw//faxYdHpT/UbzirQvCVUG7Np/Ij+uLA5VUq/mjold9G3OipslMo8kI23n
+Dm30+AA2gVfyfCC/5xu7jctVdeZ8T3beuNnsDOpY/RXIRD0taEp0dnKuVLxGLhLo
+azmOOUXDwSjInX0++JOBtBMH/9x74At/90HsuBNMberG+/DhgtTH4qg6Q213Om/R
+Z6Syjy9TbHBapTla8YF9OOOdUeearnqyT08eZu6MiPmx+CnRkPk+LNQvpgxzrlc/
+toLwnLKCQLlnczmuTuQPGifhwOHkNoJLsY1BLySKweaSoXtjHEa0IpueIaZTrolV
+hjc0wx2g9ft6EeV1yx/VEa7RFeTjWm/hXWHUgfct0/NVIEs6SOvA4Hk1JniBCieL
+QT3rUPbOR2sYyw49yQytk5yhWriLnVu4pFiFf2vZHACMKHcV6Dq98m/O/jo75Bkn
+80lOeZB3DqT+QkyujK03gIaOV2U0IhedlHV89TJ5rfDyR/N4GpdsCTHMHLjyJkm8
+pCy5KJEbj95Rq0JWk1/OojzlR1SroCQUfaEBgEWkdTcQEQq7AUn09/+aT8OugJyt
+ZDQtDfIQPCseCtDQVRGVBuqUsx1XarfM2wF4CjQqbaJZFOBBJQoOOyvHMc+EzdHj
+/4vJAlwUMFMEmZKSesNJ8gP8aOQwJtzghIVTd4xJGCRMb/pXUH0=
+=fjac
+-----END PGP SIGNATURE-----
