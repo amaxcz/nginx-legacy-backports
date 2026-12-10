@@ -6,10 +6,10 @@ image = "ubuntu:26.04"
 suite = "resolute"
 
 [nginx_upstream]
-version = "1.30.8"
-url = "https://nginx.org/download/nginx-1.30.8.tar.gz"
-asc_url = "https://nginx.org/download/nginx-1.30.8.tar.gz.asc"
-sha256 = "f867314ada32e717b949930859656c48a72dc6657aec598db58af2f98a40e1c1"
+version = "1.30.9"
+url = "https://nginx.org/download/nginx-1.30.9.tar.gz"
+asc_url = "https://nginx.org/download/nginx-1.30.9.tar.gz.asc"
+sha256 = "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039"
 pgp_key = "keys/nginx_signing.key"
 
 [ubuntu_sources.musl]
