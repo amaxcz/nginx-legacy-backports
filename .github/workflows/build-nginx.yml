@@ -310,18 +310,19 @@ jobs:
             fi
             echo "## Bundled Components"
             echo ""
-            python3 -c '
+            python3 - <<'PY'
           import tomllib
-          lock = tomllib.load(open("sources.lock", "rb"))
-          print(f"- **nginx**: `{lock[\"nginx_upstream\"][\"version\"]}` (nginx.org)")
+          with open("sources.lock", "rb") as f:
+              lock = tomllib.load(f)
+          print(f"- **nginx**: `{lock['nginx_upstream']['version']}` (nginx.org)")
           for name, info in lock["ubuntu_sources"].items():
               if name != "nginx":
-                  print(f"- **{info[\"package\"]}**: `{info[\"version\"]}` ({info[\"pocket\"]})")
+                  print(f"- **{info['package']}**: `{info['version']}` ({info['pocket']})")
           for name, info in lock.get("modules", {}).items():
-              print(f"- **{name}**: `{info[\"version\"]}`")
+              print(f"- **{name}**: `{info['version']}`")
           if "fortify_headers" in lock:
-              print(f"- **fortify-headers**: `{lock[\"fortify_headers\"][\"version\"]}`")
-          '
+              print(f"- **fortify-headers**: `{lock['fortify_headers']['version']}`")
+          PY
             echo ""
             echo "## Verification"
             echo ""
