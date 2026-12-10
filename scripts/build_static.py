@@ -518,6 +518,19 @@ def build_nginx(
     return nginx_bin
 
 
+def extract_upstream_changes(nginx_src: Path, version: str) -> str:
+    """Extract the CHANGES section for `version` from the upstream nginx source tree."""
+    assert nginx_src.is_dir(), f"Missing nginx source directory: {nginx_src}"
+    assert version, "version must be non-empty"
+    changes_file = nginx_src / "CHANGES"
+    if not changes_file.is_file():
+        return ""
+    text = changes_file.read_text(encoding="utf-8", errors="replace")
+    pattern = rf"(Changes with nginx {re.escape(version)}\b.*?)(?=\nChanges with nginx |\Z)"
+    m = re.search(pattern, text, re.S)
+    return m.group(1).strip() + "\n" if m else ""
+
+
 def main() -> int:
     """CLI entrypoint: verify sources, build musl/sysroot/nginx, strip binary, and save nginx -V."""
     parser = argparse.ArgumentParser(description="Build static musl+OpenSSL+PCRE2+zlib nginx binary.")
@@ -576,6 +589,10 @@ def main() -> int:
     nginx_v = subprocess.run([str(out_bin), "-V"], text=True, capture_output=True, check=True)
     (dist / "nginx-V.txt").write_text(nginx_v.stderr + nginx_v.stdout, encoding="utf-8")
     print((dist / "nginx-V.txt").read_text(encoding="utf-8"), flush=True)
+
+    changes_text = extract_upstream_changes(nginx_src, lock["nginx_upstream"]["version"])
+    if changes_text:
+        (dist / "nginx-changes.txt").write_text(changes_text, encoding="utf-8")
     return 0
 
 

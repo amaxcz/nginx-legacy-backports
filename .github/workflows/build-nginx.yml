@@ -215,6 +215,7 @@ jobs:
           path: |
             work/dist/*.deb
             work/dist/nginx-V.txt
+            work/dist/nginx-changes.txt
           retention-days: 7
 
   publish:
@@ -273,6 +274,74 @@ jobs:
           git commit -m "Update APT repository ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
           git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git push --force origin gh-pages
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          deb=$(ls new_debs/nginx-legacy-static_*.deb | head -n 1)
+          base=$(basename "$deb")
+          deb_ver=$(printf '%s\n' "$base" | sed -E 's/^nginx-legacy-static_(.+)_amd64\.deb$/\1/')
+          upstream_ver=$(printf '%s\n' "$deb_ver" | cut -d- -f1)
+          ts=$(printf '%s\n' "$deb_ver" | grep -oE '[0-9]{8}\.[0-9]{4}$' || date -u +%Y%m%d.%H%M)
+          tag="v${upstream_ver}-legacy.${ts}"
+          title="Nginx Legacy Backports ${deb_ver}"
+          sha256=$(sha256sum "$deb" | awk '{print $1}')
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; skipping."
+            exit 0
+          fi
+
+          {
+            echo "# Nginx Legacy Backports"
+            echo ""
+            echo "Package version: \`${deb_ver}\` for \`amd64\`."
+            echo ""
+            echo "This release provides upstream stable Nginx ${upstream_ver} statically linked against \`musl\`, \`OpenSSL 3.5\`, \`PCRE2\`, \`zlib\`, and \`fortify-headers\`, with HTTP/2, HTTP/3 (QUIC), mail, stream, \`headers-more\`, and \`ngx-fancyindex\` built in."
+            echo ""
+            if [ -s new_debs/nginx-changes.txt ]; then
+              echo "## Upstream Changes"
+              echo ""
+              echo '```text'
+              cat new_debs/nginx-changes.txt
+              echo '```'
+              echo ""
+            fi
+            echo "## Bundled Components"
+            echo ""
+            python3 -c '
+          import tomllib
+          lock = tomllib.load(open("sources.lock", "rb"))
+          print(f"- **nginx**: `{lock[\"nginx_upstream\"][\"version\"]}` (nginx.org)")
+          for name, info in lock["ubuntu_sources"].items():
+              if name != "nginx":
+                  print(f"- **{info[\"package\"]}**: `{info[\"version\"]}` ({info[\"pocket\"]})")
+          for name, info in lock.get("modules", {}).items():
+              print(f"- **{name}**: `{info[\"version\"]}`")
+          if "fortify_headers" in lock:
+              print(f"- **fortify-headers**: `{lock[\"fortify_headers\"][\"version\"]}`")
+          '
+            echo ""
+            echo "## Verification"
+            echo ""
+            echo "- [Build, functional tests, and APT publication](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+            echo "- [Project documentation](${{ github.server_url }}/${{ github.repository }}#readme)"
+            echo ""
+            echo "SHA-256 of the package: \`${sha256}\`."
+            echo ""
+            echo "## Install"
+            echo ""
+            echo '```sh'
+            echo "apt-get update"
+            echo "apt-get install 'nginx-legacy-static=${deb_ver}'"
+            echo '```'
+          } > release_notes.md
+
+          gh release create "$tag" \
+            --title "$title" \
+            --notes-file release_notes.md \
+            "$deb"
 
       - name: Smoke-check published endpoints
         if: success()
