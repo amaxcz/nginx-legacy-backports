@@ -490,14 +490,14 @@ def _render_index_html(
         "<tr><td>11 Bullseye</td><td>20.04 Focal</td><td>Linux 5.10/5.4, glibc 2.31</td></tr>\n"
         "</tbody></table></div>\n"
         '<h2 id="apt-config">APT Configuration</h2>\n'
-        "<h3>Option 1 — Plain HTTP (Debian 7, Ubuntu 12.04, outdated CA stores)</h3>\n"
+        "<h3>Option 1 — HTTPS with <code>signed-by</code> (Debian 9+, Ubuntu 16.04+)</h3>\n"
+        "<p>Use HTTPS with scoped keyring verification on systems that already support TLS 1.2+ and <code>signed-by=</code>:</p>\n"
+        f"<pre>{html.escape(https_cmd)}</pre>\n"
+        "<h3>Option 2 — Plain HTTP (Debian 7–8, Ubuntu 12.04–14.04, outdated CA stores)</h3>\n"
         "<p>Use plain HTTP when your system's current CA bundle or legacy GnuTLS cannot verify modern HTTPS endpoints yet. "
         "Package authenticity is still verified by the RSA-4096 GPG signature and pinned SHA-256 key checksum "
         f'(verify the checksum independently against <a href="{homepage}">GitHub over HTTPS</a> if downloading the key over HTTP).</p>\n'
         f"<pre>{html.escape(http_cmd)}</pre>\n"
-        "<h3>Option 2 — HTTPS with <code>signed-by</code> (Debian 9+, Ubuntu 16.04+)</h3>\n"
-        "<p>Use HTTPS with scoped keyring verification on systems that already support TLS 1.2+ and <code>signed-by=</code>:</p>\n"
-        f"<pre>{html.escape(https_cmd)}</pre>\n"
         f"{key_links_html}"
         '<h2 id="packages">Published Packages</h2>\n'
         f"<p>Repository updated: <code>{now_utc_str}</code> ({len(packages)} package(s))</p>\n"
