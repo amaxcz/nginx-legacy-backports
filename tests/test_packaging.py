@@ -67,7 +67,7 @@ class TestPackaging(unittest.TestCase):
             self.assertIn("/etc/init.d/nginx", conffiles)
             self.assertTrue(any(rel == "usr/sbin/nginx" for _, rel in md5sums))
 
-            control_gz = build_control_tar_gz(cfg, "1.30.8-1~amaxcz.20261203.0000", installed_kb, conffiles, md5sums)
+            control_gz = build_control_tar_gz(cfg, "1.30.8-1+amaxcz.20261203.0000", installed_kb, conffiles, md5sums)
             from deb_utils import write_deb_archive
             deb_path = work / "dist" / "test.deb"
             write_deb_archive(deb_path, control_gz, data_xz)

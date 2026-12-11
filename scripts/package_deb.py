@@ -463,9 +463,9 @@ def main() -> int:
     ts = args.timestamp or datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d.%H%M")
     assert len(ts) == 13 and ts[8] == ".", f"Timestamp must match YYYYMMDD.HHMM, got {ts!r}"
     if pkg_cfg.get("append_timestamp", True):
-        deb_ver = f"{upstream_ver}-1~{pkg_cfg['version_suffix']}.{ts}"
+        deb_ver = f"{upstream_ver}-1+{pkg_cfg['version_suffix']}.{ts}"
     else:
-        deb_ver = f"{upstream_ver}-1~{pkg_cfg['version_suffix']}"
+        deb_ver = f"{upstream_ver}-1+{pkg_cfg['version_suffix']}"
 
     pkg_root = stage_package_root(work, cfg, lock)
     data_xz, installed_kb, conffiles, md5sums = build_data_tar_xz(pkg_root, pkg_cfg["xz_preset"])
