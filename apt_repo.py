@@ -272,43 +272,58 @@ def _render_index_html(
     key_fp = key_meta.get("fingerprint", "")
 
     keyring_name = "dont-stop-me-now-archive-keyring.gpg"
-    key_check_http = (
-        f'  && echo "{key_gpg_sha}  $TEMP_KEYRING" \\\n'
-        f"    | sha256sum -c - \\\n"
-        if key_gpg_sha
-        else ""
-    )
+    http_key_path = f"/etc/apt/trusted.gpg.d/{keyring_name}"
+    https_key_path = f"/etc/apt/keyrings/{keyring_name}"
+
+    if key_gpg_sha:
+        http_key_block = (
+            "(\n"
+            f'  KEY_SHA256="{key_gpg_sha}"\n'
+            f'  KEY_PATH="{http_key_path}"\n'
+            '  [ -r "$KEY_PATH" ] && echo "$KEY_SHA256  $KEY_PATH" | sha256sum -c - >/dev/null 2>&1 || {\n'
+            "    TEMP_KEYRING=$(mktemp) && \\\n"
+            f'    wget -qO "$TEMP_KEYRING" {http_url}/key.gpg && \\\n'
+            '    echo "$KEY_SHA256  $TEMP_KEYRING" | sha256sum -c - && \\\n'
+            '    install -m 0644 "$TEMP_KEYRING" "$KEY_PATH"\n'
+            '    rc=$?; rm -f "$TEMP_KEYRING"; [ "$rc" -eq 0 ]\n'
+            "  }\n"
+            ") && \\\n"
+        )
+        https_key_block = (
+            "(\n"
+            f'  KEY_SHA256="{key_gpg_sha}"\n'
+            f'  KEY_PATH="{https_key_path}"\n'
+            '  [ -r "$KEY_PATH" ] && echo "$KEY_SHA256  $KEY_PATH" | sha256sum -c - >/dev/null 2>&1 || {\n'
+            "    TEMP_KEYRING=$(mktemp) && \\\n"
+            f'    curl -fsSL -o "$TEMP_KEYRING" {https_url}/key.gpg && \\\n'
+            '    echo "$KEY_SHA256  $TEMP_KEYRING" | sha256sum -c - && \\\n'
+            "    install -d -m 0755 /etc/apt/keyrings && \\\n"
+            '    install -m 0644 "$TEMP_KEYRING" "$KEY_PATH"\n'
+            '    rc=$?; rm -f "$TEMP_KEYRING"; [ "$rc" -eq 0 ]\n'
+            "  }\n"
+            ") && \\\n"
+        )
+    else:
+        http_key_block = f"wget -qO {http_key_path} {http_url}/key.gpg && \\\n"
+        https_key_block = (
+            "install -d -m 0755 /etc/apt/keyrings && \\\n"
+            f"curl -fsSL -o {https_key_path} {https_url}/key.gpg && \\\n"
+        )
+
     http_cmd = (
-        "TEMP_KEYRING=$(mktemp) && \\\n"
-        f'wget -qO "$TEMP_KEYRING" \\\n'
-        f"  {http_url}/key.gpg \\\n"
-        f'{key_check_http}  && install -m 0644 "$TEMP_KEYRING" \\\n'
-        f"    /etc/apt/trusted.gpg.d/{keyring_name} \\\n"
-        f'  && echo "deb {http_url} {apt.suite} {apt.component}" \\\n'
-        f"    > /etc/apt/sources.list.d/{apt.origin}.list \\\n"
-        "  && apt-get update \\\n"
-        "  && apt-get install nginx-legacy-static; \\\n"
-        'rm -f "$TEMP_KEYRING"'
+        f"{http_key_block}"
+        f'echo "deb {http_url} {apt.suite} {apt.component}" \\\n'
+        f"  > /etc/apt/sources.list.d/{apt.origin}.list && \\\n"
+        "apt-get update && \\\n"
+        "apt-get install nginx-legacy-static"
     )
 
-    key_check_https = (
-        f'  && echo "{key_gpg_sha}  $TEMP_KEYRING" \\\n'
-        f"    | sha256sum -c - \\\n"
-        if key_gpg_sha
-        else ""
-    )
     https_cmd = (
-        "TEMP_KEYRING=$(mktemp) && \\\n"
-        f'curl -fsSL -o "$TEMP_KEYRING" \\\n'
-        f"  {https_url}/key.gpg \\\n"
-        f"{key_check_https}  && install -d -m 0755 /etc/apt/keyrings \\\n"
-        f'  && install -m 0644 "$TEMP_KEYRING" \\\n'
-        f"    /etc/apt/keyrings/{keyring_name} \\\n"
-        f'  && echo "deb [signed-by=/etc/apt/keyrings/{keyring_name}] {https_url} {apt.suite} {apt.component}" \\\n'
-        f"    > /etc/apt/sources.list.d/{apt.origin}.list \\\n"
-        "  && apt-get update \\\n"
-        "  && apt-get install nginx-legacy-static; \\\n"
-        'rm -f "$TEMP_KEYRING"'
+        f"{https_key_block}"
+        f'echo "deb [signed-by={https_key_path}] {https_url} {apt.suite} {apt.component}" \\\n'
+        f"  > /etc/apt/sources.list.d/{apt.origin}.list && \\\n"
+        "apt-get update && \\\n"
+        "apt-get install nginx-legacy-static"
     )
 
     key_meta_lines = []
