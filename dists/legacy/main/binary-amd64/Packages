@@ -1,0 +1,47 @@
+Package: nginx-legacy-static
+Version: 1.30.9-1+amaxcz.20261212.0225
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261212.0225_amd64.deb
+Size: 2614822
+MD5sum: 8b0acf20fc60e5f86cb276cf59baf414
+SHA1: 22474821f60153f9ffe4695e7acfeb790c41dc51
+SHA256: bd0aa80da4a16e78b1b5ee136ed092380c76cebf4194514539f2f5b8be3d98da
+
+Package: nginx-legacy-static
+Version: 1.30.9-1+amaxcz.20261211.1422
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261211.1422_amd64.deb
+Size: 2615586
+MD5sum: ac17dbac1864b1d30e96a186bcbc79b9
+SHA1: ff03fbfcbd4304b81ab577f245802e20d138adbb
+SHA256: 4d9b64a009d360f29999581321a38db3569a5d23d04f821055945773d5118d12

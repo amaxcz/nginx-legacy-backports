@@ -1,0 +1,5 @@
+Origin: nginx-legacy-backports
+Label: Nginx Legacy Backports
+Archive: legacy
+Component: main
+Architecture: amd64

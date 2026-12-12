@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: nginx-legacy-backports
+Label: Nginx Legacy Backports
+Suite: legacy
+Codename: legacy
+Date: Sat, 12 Dec 2026 02:26:03 GMT
+Architectures: amd64
+Components: main
+Description: Current stable Nginx statically linked with musl, OpenSSL, PCRE2, and zlib for legacy Debian/Ubuntu.
+MD5Sum:
+ 826facef96f14de71ef54b336fe02c80             2119 main/binary-amd64/Packages
+ d0fc866fd3eca50213b5c545e31094f7              768 main/binary-amd64/Packages.gz
+ 692af25bdf75a805e30dbbeb2d9a5ebf              820 main/binary-amd64/Packages.xz
+ ecb67aa48baafe1951198761f13f6482              113 main/binary-amd64/Release
+SHA1:
+ 4e69ef4cce7ec6e0879caf98284fd50aa0eb3d65             2119 main/binary-amd64/Packages
+ 2113882d43f4d1feddc2376371c9617fbc390d26              768 main/binary-amd64/Packages.gz
+ e538f055504b35890ce2b337ab629ff096143ba2              820 main/binary-amd64/Packages.xz
+ 12ee14a0414d057661d3d5e10980ad63e6f96fb6              113 main/binary-amd64/Release
+SHA256:
+ 9cde8e4d857db32c5d933efeae1abe04b9ebea595d428fed9d590b27d6f3a160             2119 main/binary-amd64/Packages
+ 40561c63f0fc8cc7a16b9e5d34bfa1c91c607e36679750c4539d753b9731de5e              768 main/binary-amd64/Packages.gz
+ 11e0aa6e3eac99fbd259cddb71b6933d24c94fe582573a59eb09615fb3e9779b              820 main/binary-amd64/Packages.xz
+ a0b63448b7b4dc0f92003e9ae1045c38977397bcfc02e5c44c452e737c4b35fa              113 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEjdqmn95sK4p20e68bJcDyYfovkcFAmscsLsACgkQbJcDyYfo
+vkeedg//TN79ytkheUYgKM58CIOIJ3h3Jx+LB6JLtGfp7oLMURkjpR3DsTNe+X+E
+3Y+kQfN17IMdcfl710X85FZMCWMuX3jdDvRv4rBav46aG7Pphm2wI/Xm14nj2bb/
+mDVSsJBBbCdJvc3HutGRBsNgeG0e6bV5PabJczPE8w9OgavteuoRGRTcR/xLJJoa
+e6W1L36mRmYzo8ek5xa9KC2ACUBYbLJWnlwCZUPyvoE2PNeNgM0LEeZMFJ+o3dwF
+cIDidhtgXfkB+tClt/nrqMZ0I2B1IX7DNursxoyiF7QnmBMBfzb7D/155rt4ctIL
+bWea8FkPw6kcpMFpYdizW2m6vNxMSgarz3w/GDddcbtiWGZuoLui8Hw7pyX8KPuF
+bsYbmGj0cLJLigE0whLSm4+731G4/y7bdFJG1sqOwp/h7FjiDvvFBDsvIj/labeU
+XujRcmThWtYPaqFlnP7W556TyKFjOA6iEPBGVA0Sfazc2rlBZOVpOD6dn0TLYK1a
+N7+D+EQWxSKP24pVNcdxfwjQK2a68hesG6YLIPRl3ZVfWlamd+pCZ4xx2uMIzdmF
+BPhtJ4MRITs/skGAaPZ+3zpAK439wMUm0+CMsww8ZE847MEH6NuzvlxgpkEhtuE1
+XHND7jmFXbS+DhOWj/aTao+mmu1rYf1W0mCcigJ0etwx+iTGWl8=
+=GQ9U
+-----END PGP SIGNATURE-----
