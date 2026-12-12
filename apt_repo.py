@@ -233,7 +233,7 @@ def _render_discovery_files(
     ]
     robots_txt = (
         "User-agent: *\n"
-        "Content-Signal: ai-train=no, search=yes, ai-input=yes\n"
+        "Content-Signal: ai-train=yes, search=yes, ai-input=yes\n"
         "Allow: /\n"
         f"Sitemap: {https_url}/sitemap.xml\n"
     )
