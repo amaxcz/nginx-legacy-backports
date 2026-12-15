@@ -34,8 +34,8 @@ pocket = "resolute-security/main"
 
 [ubuntu_sources.nginx]
 package = "nginx"
-version = "1.28.3-2ubuntu1.14"
-pocket = "resolute-security/main"
+version = "1.28.3-2ubuntu1.16"
+pocket = "resolute"
 
 [modules.headers-more]
 version = "v0.42"
