@@ -1,0 +1,22 @@
+# Nginx Legacy Backports
+
+> Fifty Shades of GET
+> Current stable Nginx statically linked with musl, OpenSSL 3.5, PCRE2, and zlib for legacy Debian (7-11),
+> Ubuntu (12.04-20.04), and Linux Mint — without upgrading glibc, OpenSSL, or the underlying OS.
+
+## Key Facts
+- Package: nginx-legacy-static (Architecture: amd64; Provides: nginx, httpd, httpd-cgi).
+- Upstream source: nginx.org stable + Ubuntu 26.04 LTS (resolute) musl, OpenSSL, PCRE2, zlib, and configs.
+- Format: control.tar.gz + data.tar.xz (dpkg >= 1.16), SysVinit + systemd, RSA-4096 GPG signed APT repo.
+- Plain HTTP endpoint: http://nginx-legacy-backports.dont-stop-me-now.com/
+- HTTPS endpoint: https://nginx-legacy-backports.dont-stop-me-now.com/
+- Source code & documentation: https://github.com/amaxcz/nginx-legacy-backports
+- Machine-readable release manifest: https://nginx-legacy-backports.dont-stop-me-now.com/releases.json
+- OpenPGP RSA-4096 fingerprint: 8DDAA69FDE6C2B8A76D1EEBC6C9703C987E8BE47
+- key.gpg SHA-256: f48f48984ec7baafb4ca0156c9fe9f9b800e7ede809ec72acb6d19d3e33ebd02
+- key.asc SHA-256: d7f3f0da42ddedc9c8b162523a2f893e838877f5a7d138b191c867c39dee47a5
+- Last repository build: 2026-12-18T20:21:35Z
+
+## Published Packages
+- nginx-legacy-static (1.30.9-1+amaxcz.20261218.2021, amd64, 2615890 bytes): https://nginx-legacy-backports.dont-stop-me-now.com/pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261218.2021_amd64.deb | sha256=79bd9f61d67351fc25dc75c557090a7fc0f00af4ea5cea6edf779abf41df3822
+- nginx-legacy-static (1.30.9-1+amaxcz.20261215.1230, amd64, 2615474 bytes): https://nginx-legacy-backports.dont-stop-me-now.com/pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261215.1230_amd64.deb | sha256=f517f5c0382c8db7ae91ba4f1c79a6a15386da01ec30ea4f844b6dd890b486db

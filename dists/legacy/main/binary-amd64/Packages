@@ -1,0 +1,47 @@
+Package: nginx-legacy-static
+Version: 1.30.9-1+amaxcz.20261218.2021
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261218.2021_amd64.deb
+Size: 2615890
+MD5sum: f7cb26c039579299df17b08970e326b4
+SHA1: d6d6bc3637231cbeabc15dea00447d8d8bd7f6cc
+SHA256: 79bd9f61d67351fc25dc75c557090a7fc0f00af4ea5cea6edf779abf41df3822
+
+Package: nginx-legacy-static
+Version: 1.30.9-1+amaxcz.20261215.1230
+Architecture: amd64
+Maintainer: amaxcz <amaxcz@users.noreply.github.com>
+Installed-Size: 7913
+Depends: passwd
+Recommends: lsb-base, logrotate
+Conflicts: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Replaces: nginx, nginx-common, nginx-core, nginx-full, nginx-light, nginx-extras
+Provides: nginx, httpd, httpd-cgi
+Section: httpd
+Priority: optional
+Homepage: https://github.com/amaxcz/nginx-legacy-backports
+Description: Static Nginx web/reverse-proxy server for legacy Debian/Ubuntu
+ Current stable Nginx statically linked against musl, OpenSSL 3.5,
+ PCRE2, and zlib, with HTTP/2, HTTP/3 (QUIC), mail, stream,
+ headers-more, and fancyindex built in. No glibc or OpenSSL upgrade
+ required.
+Filename: pool/main/n/nginx-legacy-static/nginx-legacy-static_1.30.9-1+amaxcz.20261215.1230_amd64.deb
+Size: 2615474
+MD5sum: 4cd672f5ad05d9df88ccc4d356fb2b7f
+SHA1: 62b4ab1e87deb6039197f2ca547a9812f74da105
+SHA256: f517f5c0382c8db7ae91ba4f1c79a6a15386da01ec30ea4f844b6dd890b486db

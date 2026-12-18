@@ -1,0 +1,42 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: nginx-legacy-backports
+Label: Nginx Legacy Backports
+Suite: legacy
+Codename: legacy
+Date: Fri, 18 Dec 2026 20:21:35 GMT
+Architectures: amd64
+Components: main
+Description: Current stable Nginx statically linked with musl, OpenSSL, PCRE2, and zlib for legacy Debian/Ubuntu.
+MD5Sum:
+ 8f79b5f743e25b7a0c4d4995e0eeef41             2119 main/binary-amd64/Packages
+ 3aff66f9c2641f55cc9d64a0625d53c0              768 main/binary-amd64/Packages.gz
+ c2bc6f10e343005269ce08d9a4c58be0              824 main/binary-amd64/Packages.xz
+ ecb67aa48baafe1951198761f13f6482              113 main/binary-amd64/Release
+SHA1:
+ 16150abe8192e0a0bbe64e77ba69101479dbcde2             2119 main/binary-amd64/Packages
+ ef593bf2f5edb4db85445cb64d8b539132f92545              768 main/binary-amd64/Packages.gz
+ d80da9c5f18d786d667b9452ea73964d6362e7b2              824 main/binary-amd64/Packages.xz
+ 12ee14a0414d057661d3d5e10980ad63e6f96fb6              113 main/binary-amd64/Release
+SHA256:
+ 516fc3948a58140b59d5403dfe9cb26e9192189a2318c85f3b3895261e86d96f             2119 main/binary-amd64/Packages
+ 28d5c4cffd5560d39bfabb1e3942ffbf93508207c57e3f6334f233c7bfc40ffd              768 main/binary-amd64/Packages.gz
+ 6fb9ff9749d3c7f2f8f465fec9ebdd97dfe281ddac4288ec5dc01538c246b567              824 main/binary-amd64/Packages.xz
+ a0b63448b7b4dc0f92003e9ae1045c38977397bcfc02e5c44c452e737c4b35fa              113 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEjdqmn95sK4p20e68bJcDyYfovkcFAmsllc8ACgkQbJcDyYfo
+vkfP+Q//XQITrJsAPzIPtp/w3pa6khH3Yh24hUoN8I1YkYmkQ2o2PqEeF4vsiLRo
+WdJFvQQKfpyTR6L4qXfpqxrosKIIsOcEtUY3pi26sCIt1ZFs36WpsfZgcbrQtA3t
++mT+WjilbPnuWkaEY6sg8Z1dWQq32zc9wW5un185zY0Gvk9elFdJ6+z7SywVJJRl
+wQrQ+RYlEMr7El9vRHu+cQP4LTwBtigYJ2BVMdSU1xp4HNnfxoWCXy6sBFCNVuqw
+63BdH1fKOffzGI9XqXFcA9QbvcSFj+QLZkBAM7ZVTFWQmtDWqqhfrit4WlKxcvVh
+5A+A0+43ga6zSkKm7XZTdEiSWQcbdtVtHiEUtNFdEv07YTTFu24JPTtjFWXMTMmI
+IBg3g4apXTN0bY6RuqPm0G1JEJp3RRvSF6R0xQxWgdQLbSI+6cMUC7U8VLCsM77z
+4dU9ZgaKV3Zk3OYC8a/ShJWVnvAuVleYHp9Ir72kZFudmcpD71MbYD/XHpejBqlZ
+iTnte6iarJVLudE8qQ6HOJpCBZcusJxQ0AY/J9IPVfDfhpDN3e9sxcQJhlzIveM0
+kZOVq2WbbdyvnXciPb+t2fDwVA+2fxa99sBritjp6m5AEGHo2qDP2qeJkpqBBdF6
+LSsI69gIa8of43z6CPItn2wxYaQXPMdXnPGL2B48YezaeTpmEZA=
+=aR2Y
+-----END PGP SIGNATURE-----
